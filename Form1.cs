@@ -72,10 +72,59 @@ namespace SpeachApp
                 }
             }
         }
+        private async Task ProcessAudio(WaveInEvent waveIn, string modelName)
+        {
+            // KAYDI DURDUR VE METNE ÇEVİR
+            textStart.Enabled = false;
+            textStart.Text = "Çevriliyor...";
+
+            waveIn?.StopRecording();
+            waveIn?.Dispose();
+            waveIn = null;
+
+            // Dosyanın tamamen kapanıp diske yazıldığından emin ol
+            waveWriter?.Dispose();
+            waveWriter = null;
+
+            isListening = false;
+
+            try
+            {
+                // Kaydedilen gecici_ses.wav dosyasını Whisper'a ver
+                using var whisperFactory = WhisperFactory.FromPath(modelName);
+                using var processor = whisperFactory.CreateBuilder()
+                    .WithLanguage("tr")
+                    .Build();
+
+                using var fileStream = File.OpenRead(tempAudioPath);
+                richTextBox2.Clear();
+
+                await foreach (var result in processor.ProcessAsync(fileStream))
+                {
+                    richTextBox2.AppendText(result.Text + " ");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Çeviri hatası: " + ex.Message);
+            }
+            finally
+            {
+                // İşlem bitince geçici ses dosyasını sil
+                if (File.Exists(tempAudioPath))
+                {
+                    File.Delete(tempAudioPath);
+                }
+
+                textStart.Enabled = true;
+                textStart.Text = "Start";
+            }
+        }
+        
 
         private async void speechStart_Click(object sender, EventArgs e)
         {
-            if (ModelSelection.SelectedItem == "Microsoft")
+            if (ModelSelection.SelectedIndex == 0)
             {
                 if (isListening == false)
                 {
@@ -96,9 +145,9 @@ namespace SpeachApp
                     textStart.Text = "Start";
                 }
             }
-            if (ModelSelection.SelectedItem == "ggml-base")
+            if (ModelSelection.SelectedIndex == 1)
             {
-                // Model daha önce indirilmediyse indir (Her tıklamada tekrar indirmesini önler)
+                // Model daha önce indirilmediyse indir
                 if (!File.Exists("ggml-base.bin"))
                 {
                     textStart.Enabled = false;
@@ -139,51 +188,48 @@ namespace SpeachApp
                 }
                 else
                 {
-                    // KAYDI DURDUR VE METNE ÇEVİR
+                    await ProcessAudio(waveIn, "ggml-base.bin");
+                }
+            }
+            if(ModelSelection.SelectedIndex == 2)
+            {
+                // Model daha önce indirilmediyse indir
+                if (!File.Exists("ggml-medium.bin"))
+                {
                     textStart.Enabled = false;
-                    textStart.Text = "Çevriliyor...";
-
-                    waveIn?.StopRecording();
-                    waveIn?.Dispose();
-                    waveIn = null;
-
-                    // Dosyanın tamamen kapanıp diske yazıldığından emin ol
-                    waveWriter?.Dispose();
-                    waveWriter = null;
-
-                    isListening = false;
-
-                    try
+                    await DownloadModelWithProgressAsync("ggml-medium.bin", "ggml-medium.bin", progressBar1).ContinueWith(t =>
                     {
-                        // Kaydedilen gecici_ses.wav dosyasını Whisper'a ver
-                        using var whisperFactory = WhisperFactory.FromPath("ggml-base.bin");
-                        using var processor = whisperFactory.CreateBuilder()
-                            .WithLanguage("tr")
-                            .Build();
-
-                        using var fileStream = File.OpenRead(tempAudioPath);
-                        richTextBox2.Clear();
-
-                        await foreach (var result in processor.ProcessAsync(fileStream))
+                        if (t.IsFaulted)
                         {
-                            richTextBox2.AppendText(result.Text + " ");
+                            MessageBox.Show($"Model indirme hatası: {t.Exception?.GetBaseException().Message}");
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Çeviri hatası: " + ex.Message);
-                    }
-                    finally
-                    {
-                        // İşlem bitince geçici ses dosyasını sil
-                        if (File.Exists(tempAudioPath))
+                        else
                         {
-                            File.Delete(tempAudioPath);
+                            MessageBox.Show("Model başarıyla indirildi.");
                         }
-
-                        textStart.Enabled = true;
-                        textStart.Text = "Start";
-                    }
+                        speechButton.Enabled = true;
+                    }, TaskScheduler.FromCurrentSynchronizationContext());
+                    textStart.Enabled = true;
+                    textStart.Text = "Start";
+                }
+                if (!isListening)
+                {
+                    // MİKROFON KAYDINI BAŞLAT
+                    waveIn = new WaveInEvent();
+                    waveIn.WaveFormat = new WaveFormat(16000, 16, 1);
+                    waveWriter = new WaveFileWriter(tempAudioPath, waveIn.WaveFormat);
+                    // Mikrofondan ses geldikçe dosyaya yaz
+                    waveIn.DataAvailable += (s, args) =>
+                    {
+                        waveWriter?.Write(args.Buffer, 0, args.BytesRecorded);
+                    };
+                    waveIn.StartRecording();
+                    isListening = true;
+                    textStart.Text = "Stop";
+                }
+                else
+                {
+                    await ProcessAudio(waveIn, "ggml-medium.bin");
                 }
             }
         }
