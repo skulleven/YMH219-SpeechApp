@@ -4,6 +4,7 @@ using Whisper.net;
 using Whisper.net.Ggml;
 using System.Runtime.InteropServices.Marshalling;
 using NAudio.Wave;
+using System.IO;
 
 namespace SpeachApp
 {
@@ -19,6 +20,8 @@ namespace SpeachApp
         public Form1()
         {
             InitializeComponent();
+            this.KeyPreview = true;
+            this.KeyDown += SaveFile;
             synthesizer.SpeakCompleted += (s, e) =>
             {
                 textStart.Enabled = true;
@@ -31,7 +34,26 @@ namespace SpeachApp
                 VoiceSelection.Items.Add(voice.VoiceInfo.Name);
             }
         }
-
+        private void SaveFile(object s, EventArgs e)
+        {
+            if (e is KeyEventArgs keyEvent && keyEvent.KeyCode == Keys.S && keyEvent.Control)
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
+                saveFileDialog.Title = "Save Text File";
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    using(StreamWriter writer = new StreamWriter(saveFileDialog.FileName))
+                    {
+                        writer.Write("Text to Speech : \n");
+                        writer.Write(richTextBox1.Text);
+                        writer.Write("\n\nSpeech to Text : \n");
+                        writer.Write(richTextBox2.Text);
+                    }
+                    MessageBox.Show("Dosya başarıyla kaydedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
         private async void speechButton_Click(object sender, EventArgs e)
         {
             textStart.Enabled = false;
