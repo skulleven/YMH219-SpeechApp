@@ -36,8 +36,12 @@
             clearButton = new Button();
             label2 = new Label();
             label3 = new Label();
-            speechStart = new Button();
+            textStart = new Button();
             richTextBox2 = new RichTextBox();
+            ModelSelection = new ComboBox();
+            label4 = new Label();
+            downloadBarText = new Label();
+            progressBar1 = new ProgressBar();
             ((System.ComponentModel.ISupportInitialize)Volume).BeginInit();
             SuspendLayout();
             // 
@@ -99,7 +103,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(301, 9);
+            label2.Location = new Point(389, 9);
             label2.Name = "label2";
             label2.Size = new Size(83, 15);
             label2.TabIndex = 6;
@@ -108,21 +112,21 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(301, 210);
+            label3.Location = new Point(389, 203);
             label3.Name = "label3";
             label3.Size = new Size(83, 15);
             label3.TabIndex = 7;
             label3.Text = "Speech to Text";
             // 
-            // speechStart
+            // textStart
             // 
-            speechStart.Location = new Point(35, 239);
-            speechStart.Name = "speechStart";
-            speechStart.Size = new Size(75, 23);
-            speechStart.TabIndex = 8;
-            speechStart.Text = "Start";
-            speechStart.UseVisualStyleBackColor = true;
-            speechStart.Click += speechStart_Click;
+            textStart.Location = new Point(35, 239);
+            textStart.Name = "textStart";
+            textStart.Size = new Size(75, 23);
+            textStart.TabIndex = 8;
+            textStart.Text = "Start";
+            textStart.UseVisualStyleBackColor = true;
+            textStart.Click += speechStart_Click;
             // 
             // richTextBox2
             // 
@@ -132,13 +136,51 @@
             richTextBox2.TabIndex = 9;
             richTextBox2.Text = "";
             // 
+            // ModelSelection
+            // 
+            ModelSelection.FormattingEnabled = true;
+            ModelSelection.Items.AddRange(new object[] { "Microsoft", "ggml-base", "ggml-medium (Recommended)" });
+            ModelSelection.Location = new Point(12, 283);
+            ModelSelection.Name = "ModelSelection";
+            ModelSelection.Size = new Size(121, 23);
+            ModelSelection.TabIndex = 10;
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Location = new Point(51, 265);
+            label4.Name = "label4";
+            label4.Size = new Size(41, 15);
+            label4.TabIndex = 11;
+            label4.Text = "Model";
+            // 
+            // downloadBarText
+            // 
+            downloadBarText.AutoSize = true;
+            downloadBarText.Location = new Point(398, 364);
+            downloadBarText.Name = "downloadBarText";
+            downloadBarText.Size = new Size(52, 15);
+            downloadBarText.TabIndex = 12;
+            downloadBarText.Text = "Progress";
+            // 
+            // progressBar1
+            // 
+            progressBar1.Location = new Point(151, 389);
+            progressBar1.Name = "progressBar1";
+            progressBar1.Size = new Size(552, 23);
+            progressBar1.TabIndex = 13;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(715, 383);
+            ClientSize = new Size(715, 424);
+            Controls.Add(progressBar1);
+            Controls.Add(downloadBarText);
+            Controls.Add(label4);
+            Controls.Add(ModelSelection);
             Controls.Add(richTextBox2);
-            Controls.Add(speechStart);
+            Controls.Add(textStart);
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(clearButton);
@@ -164,7 +206,11 @@
         private Button clearButton;
         private Label label2;
         private Label label3;
-        private Button speechStart;
+        private Button textStart;
         private RichTextBox richTextBox2;
+        private ComboBox ModelSelection;
+        private Label label4;
+        private Label downloadBarText;
+        private ProgressBar progressBar1;
     }
 }

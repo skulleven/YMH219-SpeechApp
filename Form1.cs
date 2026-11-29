@@ -1,5 +1,8 @@
 using System.Speech.Synthesis;
 using System.Speech.Recognition;
+using Whisper.net;
+using Whisper.net.Ggml;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace SpeachApp
 {
@@ -29,27 +32,99 @@ namespace SpeachApp
             richTextBox1.Clear();
         }
 
-        private void speechStart_Click(object sender, EventArgs e)
+        private async Task DownloadModelWithProgressAsync(string modelFileName, string destinationPath, ProgressBar progressBar)
         {
-            if(isListening == false)
-            {
-                recognizer.LoadGrammar(new DictationGrammar());
-                recognizer.SetInputToDefaultAudioDevice();
-                recognizer.SpeechRecognized += (sender, e) =>
-                {
-                    richTextBox2.Text = e.Result.Text;
-                };
-                recognizer.RecognizeAsync(RecognizeMode.Multiple);
-                isListening = true;
-                speechButton.Text = "Stop";
-            }
-            if (isListening)
-            {
-                recognizer.RecognizeAsyncStop();
-                isListening = false;
-                speechButton.Text = "Start";
-            }
+            string modelUrl = $"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{modelFileName}";
 
+            using HttpClient client = new HttpClient();
+
+            // Sadece header bilgilerini alarak toplam dosya boyutunu öğreniyoruz
+            using HttpResponseMessage response = await client.GetAsync(modelUrl, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            long? totalBytes = response.Content.Headers.ContentLength;
+
+            using Stream contentStream = await response.Content.ReadAsStreamAsync();
+            using FileStream fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
+
+            byte[] buffer = new byte[8192]; // 8 KB'lık parçalar halinde oku
+            long totalReadBytes = 0;
+            int bytesRead;
+
+            while ((bytesRead = await contentStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            {
+                await fileStream.WriteAsync(buffer, 0, bytesRead);
+                totalReadBytes += bytesRead;
+
+                if (totalBytes.HasValue && totalBytes.Value > 0)
+                {
+                    // Yüzde hesaplama (0 - 100 arası)
+                    int progressPercentage = (int)((totalReadBytes * 100) / totalBytes.Value);
+
+                    // ProgressBar ve varsa durum etiketini güncelle
+                    progressBar.Value = progressPercentage;
+                    downloadBarText.Text = $"İndiriliyor... %{progressPercentage}";
+                }
+            }
+        }
+
+        private async void speechStart_Click(object sender, EventArgs e)
+        {
+            if (ModelSelection.SelectedItem == "Microsoft")
+            {
+                if (isListening == false)
+                {
+                    recognizer.LoadGrammar(new DictationGrammar());
+                    recognizer.SetInputToDefaultAudioDevice();
+                    recognizer.SpeechRecognized += (sender, e) =>
+                    {
+                        richTextBox2.Text = e.Result.Text;
+                    };
+                    recognizer.RecognizeAsync(RecognizeMode.Multiple);
+                    isListening = true;
+                    speechButton.Text = "Stop";
+                }
+                if (isListening)
+                {
+                    recognizer.RecognizeAsyncStop();
+                    isListening = false;
+                    speechButton.Text = "Start";
+                }
+            }
+            if (ModelSelection.SelectedItem == "ggml-base")
+            {
+                // Model daha önce indirilmediyse indir (Her tıklamada tekrar indirmesini önler)
+                if (!File.Exists("ggml-base.bin"))
+                {
+                    textStart.Enabled = false;
+
+                    await DownloadModelWithProgressAsync("ggml-base.bin", "ggml-base.bin", progressBar1).ContinueWith(t =>
+                    {
+                        if (t.IsFaulted)
+                        {
+                            MessageBox.Show($"Model indirme hatası: {t.Exception?.GetBaseException().Message}");
+                        }
+                        else
+                        {
+                            MessageBox.Show("Model başarıyla indirildi.");
+                        }
+                        speechButton.Enabled = true;
+                    }, TaskScheduler.FromCurrentSynchronizationContext());
+
+                    textStart.Enabled = true;
+                    textStart.Text = "Start";
+                }
+                using var whisperFactory = WhisperFactory.FromPath("ggml-base.bin");
+                using var processor = whisperFactory.CreateBuilder()
+                    .WithLanguage("tr")
+                    .Build();
+
+                using var fileStream = File.OpenRead("ses_kaydi.wav");
+                await foreach (var result in processor.ProcessAsync(fileStream))
+                {
+                    richTextBox2.Text += result.Text;
+                }
+            }
         }
     }
 }
