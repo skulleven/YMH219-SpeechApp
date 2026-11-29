@@ -27,7 +27,7 @@ Windows Forms (WinForms) tabanlı, Metinden Sese ve Sesten Metne dönüşüm öz
 
 1. **Projeyi klonlayın veya proje dizinine gidin:**
    ```powershell
-   git clone <repo-url>
+   git clone https://github.com/skulleven/YMH219-SpeechApp.git
    cd SpeachApp
    ```
 
