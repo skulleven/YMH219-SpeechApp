@@ -7,6 +7,7 @@ namespace SpeachApp
     {
         SpeechSynthesizer synthesizer = new SpeechSynthesizer();
         SpeechRecognitionEngine recognizer = new SpeechRecognitionEngine(new System.Globalization.CultureInfo("en-US"));
+        private bool isListening = false;
         public Form1()
         {
             InitializeComponent();
@@ -28,15 +29,27 @@ namespace SpeachApp
             richTextBox1.Clear();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void speechStart_Click(object sender, EventArgs e)
         {
-            recognizer.LoadGrammar(new DictationGrammar());
-            recognizer.SetInputToDefaultAudioDevice();
-            recognizer.SpeechRecognized += (sender , e) =>
+            if(isListening == false)
             {
-                richTextBox2.Text = e.Result.Text;
-            };
-            recognizer.RecognizeAsync(RecognizeMode.Multiple);
+                recognizer.LoadGrammar(new DictationGrammar());
+                recognizer.SetInputToDefaultAudioDevice();
+                recognizer.SpeechRecognized += (sender, e) =>
+                {
+                    richTextBox2.Text = e.Result.Text;
+                };
+                recognizer.RecognizeAsync(RecognizeMode.Multiple);
+                isListening = true;
+                speechButton.Text = "Stop";
+            }
+            if (isListening)
+            {
+                recognizer.RecognizeAsyncStop();
+                isListening = false;
+                speechButton.Text = "Start";
+            }
+
         }
     }
 }

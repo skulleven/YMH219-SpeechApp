@@ -36,7 +36,7 @@
             clearButton = new Button();
             label2 = new Label();
             label3 = new Label();
-            button1 = new Button();
+            speechStart = new Button();
             richTextBox2 = new RichTextBox();
             ((System.ComponentModel.ISupportInitialize)Volume).BeginInit();
             SuspendLayout();
@@ -114,15 +114,15 @@
             label3.TabIndex = 7;
             label3.Text = "Speech to Text";
             // 
-            // button1
+            // speechStart
             // 
-            button1.Location = new Point(35, 239);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 23);
-            button1.TabIndex = 8;
-            button1.Text = "Start";
-            button1.UseVisualStyleBackColor = true;
-            button1.Click += button1_Click;
+            speechStart.Location = new Point(35, 239);
+            speechStart.Name = "speechStart";
+            speechStart.Size = new Size(75, 23);
+            speechStart.TabIndex = 8;
+            speechStart.Text = "Start";
+            speechStart.UseVisualStyleBackColor = true;
+            speechStart.Click += speechStart_Click;
             // 
             // richTextBox2
             // 
@@ -138,7 +138,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(715, 383);
             Controls.Add(richTextBox2);
-            Controls.Add(button1);
+            Controls.Add(speechStart);
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(clearButton);
@@ -164,7 +164,7 @@
         private Button clearButton;
         private Label label2;
         private Label label3;
-        private Button button1;
+        private Button speechStart;
         private RichTextBox richTextBox2;
     }
 }
