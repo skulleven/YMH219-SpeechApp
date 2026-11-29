@@ -124,7 +124,7 @@
             // 
             // textStart
             // 
-            textStart.Location = new Point(35, 315);
+            textStart.Location = new Point(35, 305);
             textStart.Name = "textStart";
             textStart.Size = new Size(75, 23);
             textStart.TabIndex = 8;
@@ -144,7 +144,7 @@
             // 
             ModelSelection.FormattingEnabled = true;
             ModelSelection.Items.AddRange(new object[] { "Microsoft", "ggml-base", "ggml-medium" });
-            ModelSelection.Location = new Point(12, 401);
+            ModelSelection.Location = new Point(12, 391);
             ModelSelection.Name = "ModelSelection";
             ModelSelection.Size = new Size(121, 23);
             ModelSelection.TabIndex = 10;
@@ -152,7 +152,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(52, 383);
+            label4.Location = new Point(52, 373);
             label4.Name = "label4";
             label4.Size = new Size(41, 15);
             label4.TabIndex = 11;
@@ -176,7 +176,7 @@
             // 
             // clearButton2
             // 
-            clearButton2.Location = new Point(35, 344);
+            clearButton2.Location = new Point(35, 334);
             clearButton2.Name = "clearButton2";
             clearButton2.Size = new Size(75, 23);
             clearButton2.TabIndex = 14;
@@ -187,7 +187,7 @@
             // statusText
             // 
             statusText.AutoSize = true;
-            statusText.Location = new Point(35, 440);
+            statusText.Location = new Point(35, 469);
             statusText.Name = "statusText";
             statusText.Size = new Size(67, 15);
             statusText.TabIndex = 15;
@@ -234,7 +234,7 @@
             Controls.Add(speechButton);
             Controls.Add(richTextBox1);
             Name = "Form1";
-            Text = "Form1";
+            Text = "Speech";
             ((System.ComponentModel.ISupportInitialize)Volume).EndInit();
             ResumeLayout(false);
             PerformLayout();
