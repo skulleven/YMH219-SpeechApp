@@ -3,6 +3,7 @@ using System.Speech.Recognition;
 using Whisper.net;
 using Whisper.net.Ggml;
 using System.Runtime.InteropServices.Marshalling;
+using NAudio.Wave;
 
 namespace SpeachApp
 {
@@ -11,6 +12,10 @@ namespace SpeachApp
         SpeechSynthesizer synthesizer = new SpeechSynthesizer();
         SpeechRecognitionEngine recognizer = new SpeechRecognitionEngine(new System.Globalization.CultureInfo("en-US"));
         private bool isListening = false;
+        private WaveInEvent waveIn;
+        private WaveFileWriter waveWriter;
+        private string tempAudioPath = "temp.wav";
+
         public Form1()
         {
             InitializeComponent();
@@ -82,13 +87,13 @@ namespace SpeachApp
                     };
                     recognizer.RecognizeAsync(RecognizeMode.Multiple);
                     isListening = true;
-                    speechButton.Text = "Stop";
+                    textStart.Text = "Stop";
                 }
                 if (isListening)
                 {
                     recognizer.RecognizeAsyncStop();
                     isListening = false;
-                    speechButton.Text = "Start";
+                    textStart.Text = "Start";
                 }
             }
             if (ModelSelection.SelectedItem == "ggml-base")
@@ -114,15 +119,71 @@ namespace SpeachApp
                     textStart.Enabled = true;
                     textStart.Text = "Start";
                 }
-                using var whisperFactory = WhisperFactory.FromPath("ggml-base.bin");
-                using var processor = whisperFactory.CreateBuilder()
-                    .WithLanguage("tr")
-                    .Build();
-
-                using var fileStream = File.OpenRead("ses_kaydi.wav");
-                await foreach (var result in processor.ProcessAsync(fileStream))
+                if (!isListening)
                 {
-                    richTextBox2.Text += result.Text;
+                    // MİKROFON KAYDINI BAŞLAT
+                    waveIn = new WaveInEvent();
+                    waveIn.WaveFormat = new WaveFormat(16000, 16, 1);
+
+                    waveWriter = new WaveFileWriter(tempAudioPath, waveIn.WaveFormat);
+
+                    // Mikrofondan ses geldikçe dosyaya yaz
+                    waveIn.DataAvailable += (s, args) =>
+                    {
+                        waveWriter?.Write(args.Buffer, 0, args.BytesRecorded);
+                    };
+
+                    waveIn.StartRecording();
+                    isListening = true;
+                    textStart.Text = "Stop";
+                }
+                else
+                {
+                    // KAYDI DURDUR VE METNE ÇEVİR
+                    textStart.Enabled = false;
+                    textStart.Text = "Çevriliyor...";
+
+                    waveIn?.StopRecording();
+                    waveIn?.Dispose();
+                    waveIn = null;
+
+                    // Dosyanın tamamen kapanıp diske yazıldığından emin ol
+                    waveWriter?.Dispose();
+                    waveWriter = null;
+
+                    isListening = false;
+
+                    try
+                    {
+                        // Kaydedilen gecici_ses.wav dosyasını Whisper'a ver
+                        using var whisperFactory = WhisperFactory.FromPath("ggml-base.bin");
+                        using var processor = whisperFactory.CreateBuilder()
+                            .WithLanguage("tr")
+                            .Build();
+
+                        using var fileStream = File.OpenRead(tempAudioPath);
+                        richTextBox2.Clear();
+
+                        await foreach (var result in processor.ProcessAsync(fileStream))
+                        {
+                            richTextBox2.AppendText(result.Text + " ");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Çeviri hatası: " + ex.Message);
+                    }
+                    finally
+                    {
+                        // İşlem bitince geçici ses dosyasını sil
+                        if (File.Exists(tempAudioPath))
+                        {
+                            File.Delete(tempAudioPath);
+                        }
+
+                        textStart.Enabled = true;
+                        textStart.Text = "Start";
+                    }
                 }
             }
         }
