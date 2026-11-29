@@ -44,6 +44,8 @@
             progressBar1 = new ProgressBar();
             clearButton2 = new Button();
             statusText = new Label();
+            VoiceSelection = new ComboBox();
+            label5 = new Label();
             ((System.ComponentModel.ISupportInitialize)Volume).BeginInit();
             SuspendLayout();
             // 
@@ -51,7 +53,7 @@
             // 
             richTextBox1.Location = new Point(151, 33);
             richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new Size(552, 162);
+            richTextBox1.Size = new Size(552, 232);
             richTextBox1.TabIndex = 0;
             richTextBox1.Text = "";
             // 
@@ -114,7 +116,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(389, 203);
+            label3.Location = new Point(389, 279);
             label3.Name = "label3";
             label3.Size = new Size(83, 15);
             label3.TabIndex = 7;
@@ -122,7 +124,7 @@
             // 
             // textStart
             // 
-            textStart.Location = new Point(35, 239);
+            textStart.Location = new Point(35, 315);
             textStart.Name = "textStart";
             textStart.Size = new Size(75, 23);
             textStart.TabIndex = 8;
@@ -132,7 +134,7 @@
             // 
             // richTextBox2
             // 
-            richTextBox2.Location = new Point(151, 228);
+            richTextBox2.Location = new Point(151, 304);
             richTextBox2.Name = "richTextBox2";
             richTextBox2.Size = new Size(552, 130);
             richTextBox2.TabIndex = 9;
@@ -142,7 +144,7 @@
             // 
             ModelSelection.FormattingEnabled = true;
             ModelSelection.Items.AddRange(new object[] { "Microsoft", "ggml-base", "ggml-medium" });
-            ModelSelection.Location = new Point(12, 325);
+            ModelSelection.Location = new Point(12, 401);
             ModelSelection.Name = "ModelSelection";
             ModelSelection.Size = new Size(121, 23);
             ModelSelection.TabIndex = 10;
@@ -150,7 +152,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(52, 307);
+            label4.Location = new Point(52, 383);
             label4.Name = "label4";
             label4.Size = new Size(41, 15);
             label4.TabIndex = 11;
@@ -159,7 +161,7 @@
             // downloadBarText
             // 
             downloadBarText.AutoSize = true;
-            downloadBarText.Location = new Point(398, 364);
+            downloadBarText.Location = new Point(398, 440);
             downloadBarText.Name = "downloadBarText";
             downloadBarText.Size = new Size(52, 15);
             downloadBarText.TabIndex = 12;
@@ -167,14 +169,14 @@
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(151, 389);
+            progressBar1.Location = new Point(151, 465);
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(552, 23);
             progressBar1.TabIndex = 13;
             // 
             // clearButton2
             // 
-            clearButton2.Location = new Point(35, 268);
+            clearButton2.Location = new Point(35, 344);
             clearButton2.Name = "clearButton2";
             clearButton2.Size = new Size(75, 23);
             clearButton2.TabIndex = 14;
@@ -185,17 +187,36 @@
             // statusText
             // 
             statusText.AutoSize = true;
-            statusText.Location = new Point(35, 364);
+            statusText.Location = new Point(35, 440);
             statusText.Name = "statusText";
             statusText.Size = new Size(67, 15);
             statusText.TabIndex = 15;
             statusText.Text = "Status : Idle";
             // 
+            // VoiceSelection
+            // 
+            VoiceSelection.FormattingEnabled = true;
+            VoiceSelection.Location = new Point(12, 220);
+            VoiceSelection.Name = "VoiceSelection";
+            VoiceSelection.Size = new Size(121, 23);
+            VoiceSelection.TabIndex = 16;
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Location = new Point(52, 198);
+            label5.Name = "label5";
+            label5.Size = new Size(35, 15);
+            label5.TabIndex = 17;
+            label5.Text = "Voice";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(715, 424);
+            ClientSize = new Size(715, 512);
+            Controls.Add(label5);
+            Controls.Add(VoiceSelection);
             Controls.Add(statusText);
             Controls.Add(clearButton2);
             Controls.Add(progressBar1);
@@ -237,5 +258,7 @@
         private ProgressBar progressBar1;
         private Button clearButton2;
         private Label statusText;
+        private ComboBox VoiceSelection;
+        private Label label5;
     }
 }

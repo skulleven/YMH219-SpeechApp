@@ -19,6 +19,17 @@ namespace SpeachApp
         public Form1()
         {
             InitializeComponent();
+            synthesizer.SpeakCompleted += (s, e) =>
+            {
+                textStart.Enabled = true;
+                ModelSelection.Enabled = true;
+                richTextBox2.Enabled = true;
+                progressBar1.Enabled = true;
+            };
+            foreach (InstalledVoice voice in synthesizer.GetInstalledVoices())
+            {
+                VoiceSelection.Items.Add(voice.VoiceInfo.Name);
+            }
         }
 
         private async void speechButton_Click(object sender, EventArgs e)
@@ -27,6 +38,12 @@ namespace SpeachApp
             ModelSelection.Enabled = false;
             richTextBox2.Enabled = false;
             progressBar1.Enabled = false;
+            if(VoiceSelection.SelectedIndex == -1)
+            {
+                MessageBox.Show("Lütfen bir ses seçin.");
+                return;
+            }
+            synthesizer.SelectVoice(VoiceSelection.SelectedItem?.ToString());
             synthesizer.Volume = Volume.Value * 10;
             synthesizer.SpeakAsync(richTextBox1.Text);
         }
