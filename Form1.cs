@@ -23,12 +23,20 @@ namespace SpeachApp
 
         private async void speechButton_Click(object sender, EventArgs e)
         {
+            textStart.Enabled = false;
+            ModelSelection.Enabled = false;
+            richTextBox2.Enabled = false;
+            progressBar1.Enabled = false;
             synthesizer.Volume = Volume.Value * 10;
             synthesizer.SpeakAsync(richTextBox1.Text);
         }
 
         private void stopButton_Click(object sender, EventArgs e)
         {
+            textStart.Enabled = true;
+            ModelSelection.Enabled = true;
+            richTextBox2.Enabled = true;
+            progressBar1.Enabled = true;
             synthesizer.SpeakAsyncCancelAll();
         }
 
@@ -120,12 +128,22 @@ namespace SpeachApp
                 textStart.Text = "Start";
             }
         }
-        
+
 
         private async void speechStart_Click(object sender, EventArgs e)
         {
+            if (ModelSelection.SelectedIndex == -1)
+            {
+                MessageBox.Show("Lütfen bir model seçin.");
+                return;
+            }
             if (ModelSelection.SelectedIndex == 0)
             {
+                speechButton.Enabled = false;
+                clearButton.Enabled = false;
+                stopButton.Enabled = false;
+                Volume.Enabled = false;
+                richTextBox1.Enabled = false;
                 if (isListening == false)
                 {
                     recognizer.LoadGrammar(new DictationGrammar());
@@ -147,11 +165,16 @@ namespace SpeachApp
             }
             if (ModelSelection.SelectedIndex == 1)
             {
+                speechButton.Enabled = false;
+                clearButton.Enabled = false;
+                stopButton.Enabled = false;
+                Volume.Enabled = false;
+                richTextBox1.Enabled = false;
                 // Model daha önce indirilmediyse indir
                 if (!File.Exists("ggml-base.bin"))
                 {
                     textStart.Enabled = false;
-
+                    statusText.Text = "Status : Downloading Model";
                     await DownloadModelWithProgressAsync("ggml-base.bin", "ggml-base.bin", progressBar1).ContinueWith(t =>
                     {
                         if (t.IsFaulted)
@@ -161,6 +184,8 @@ namespace SpeachApp
                         else
                         {
                             MessageBox.Show("Model başarıyla indirildi.");
+                            progressBar1.Value = 0;
+                            downloadBarText.Text = "Progress";
                         }
                         speechButton.Enabled = true;
                     }, TaskScheduler.FromCurrentSynchronizationContext());
@@ -170,6 +195,7 @@ namespace SpeachApp
                 }
                 if (!isListening)
                 {
+                    statusText.Text = "Status : Listening";
                     // MİKROFON KAYDINI BAŞLAT
                     waveIn = new WaveInEvent();
                     waveIn.WaveFormat = new WaveFormat(16000, 16, 1);
@@ -188,14 +214,17 @@ namespace SpeachApp
                 }
                 else
                 {
+                    statusText.Text = "Status : Processing";
                     await ProcessAudio(waveIn, "ggml-base.bin");
+                    statusText.Text = "Status : Idle";
                 }
             }
-            if(ModelSelection.SelectedIndex == 2)
+            if (ModelSelection.SelectedIndex == 2)
             {
                 // Model daha önce indirilmediyse indir
                 if (!File.Exists("ggml-medium.bin"))
                 {
+                    statusText.Text = "Status : Downloading Model";
                     textStart.Enabled = false;
                     await DownloadModelWithProgressAsync("ggml-medium.bin", "ggml-medium.bin", progressBar1).ContinueWith(t =>
                     {
@@ -214,6 +243,7 @@ namespace SpeachApp
                 }
                 if (!isListening)
                 {
+                    statusText.Text = "Status : Listening";
                     // MİKROFON KAYDINI BAŞLAT
                     waveIn = new WaveInEvent();
                     waveIn.WaveFormat = new WaveFormat(16000, 16, 1);
@@ -229,9 +259,21 @@ namespace SpeachApp
                 }
                 else
                 {
+                    statusText.Text = "Status : Processing";
                     await ProcessAudio(waveIn, "ggml-medium.bin");
+                    statusText.Text = "Status : Idle";
                 }
             }
+            speechButton.Enabled = true;
+            clearButton.Enabled = true;
+            stopButton.Enabled = true;
+            Volume.Enabled = true;
+            richTextBox1.Enabled = true;
+        }
+
+        private void clearButton2_Click(object sender, EventArgs e)
+        {
+            richTextBox2.Clear();
         }
     }
 }

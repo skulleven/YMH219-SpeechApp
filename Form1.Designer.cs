@@ -42,6 +42,8 @@
             label4 = new Label();
             downloadBarText = new Label();
             progressBar1 = new ProgressBar();
+            clearButton2 = new Button();
+            statusText = new Label();
             ((System.ComponentModel.ISupportInitialize)Volume).BeginInit();
             SuspendLayout();
             // 
@@ -139,8 +141,8 @@
             // ModelSelection
             // 
             ModelSelection.FormattingEnabled = true;
-            ModelSelection.Items.AddRange(new object[] { "Microsoft", "ggml-base", "ggml-medium (Recommended)" });
-            ModelSelection.Location = new Point(12, 283);
+            ModelSelection.Items.AddRange(new object[] { "Microsoft", "ggml-base", "ggml-medium" });
+            ModelSelection.Location = new Point(12, 325);
             ModelSelection.Name = "ModelSelection";
             ModelSelection.Size = new Size(121, 23);
             ModelSelection.TabIndex = 10;
@@ -148,7 +150,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(51, 265);
+            label4.Location = new Point(52, 307);
             label4.Name = "label4";
             label4.Size = new Size(41, 15);
             label4.TabIndex = 11;
@@ -170,11 +172,32 @@
             progressBar1.Size = new Size(552, 23);
             progressBar1.TabIndex = 13;
             // 
+            // clearButton2
+            // 
+            clearButton2.Location = new Point(35, 268);
+            clearButton2.Name = "clearButton2";
+            clearButton2.Size = new Size(75, 23);
+            clearButton2.TabIndex = 14;
+            clearButton2.Text = "Clear";
+            clearButton2.UseVisualStyleBackColor = true;
+            clearButton2.Click += clearButton2_Click;
+            // 
+            // statusText
+            // 
+            statusText.AutoSize = true;
+            statusText.Location = new Point(35, 364);
+            statusText.Name = "statusText";
+            statusText.Size = new Size(67, 15);
+            statusText.TabIndex = 15;
+            statusText.Text = "Status : Idle";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(715, 424);
+            Controls.Add(statusText);
+            Controls.Add(clearButton2);
             Controls.Add(progressBar1);
             Controls.Add(downloadBarText);
             Controls.Add(label4);
@@ -212,5 +235,7 @@
         private Label label4;
         private Label downloadBarText;
         private ProgressBar progressBar1;
+        private Button clearButton2;
+        private Label statusText;
     }
 }
