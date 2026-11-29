@@ -59,9 +59,12 @@ Windows Forms (WinForms) tabanlı, Metinden Sese ve Sesten Metne dönüşüm öz
 ### 3. Metinleri Dosyaya Kaydetme (`Ctrl + S`)
 
 ## Ekran Görüntüleri
+<img width="691" height="283" alt="image" src="https://github.com/user-attachments/assets/41ffc0ec-fd43-4be9-957d-5e45ac307e9e" />
+<img width="709" height="232" alt="image" src="https://github.com/user-attachments/assets/8208f5df-d5f3-443d-b06d-b30ca437156c" />
+<img width="712" height="224" alt="image" src="https://github.com/user-attachments/assets/6c70f109-9170-47ab-8029-41922074dfc9" />
 
 
 ## Ek notlar
-`ggml-medium` modeli yüksek CPU performansı gerektirdiği için bazı sistemlerde çalışmayabilir. İnternet bağlantısı gerektirdiği için bazı durumlarda işlevsiz kalabilir.
+`ggml-medium` modeli yüksek CPU performansı gerektirdiği için bazı sistemlerde çalışmayabilir. İnternet bağlantısı gerektirdiği için bazı durumlarda işlevsiz kalabilir. `ggml-base` modeli Türkçe'de sıkıntı çıkarabiliyor.
 
 250541110 Melik Buğra Kara
